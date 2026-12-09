@@ -63,20 +63,20 @@ jobs:
       #   run: |
       #     moon -C test test --target native
 
-      - name: moon test --doc (windows)
+      - name: moon test (windows, includes doc tests)
         if: ${{ matrix.os == 'windows-latest' }}
         env:
           _CL_: /link /LIBPATH:${{ github.workspace }}\lib webview.lib /DEBUG
           PATH: ${{ github.workspace }}\lib;${{ env.PATH }}
         run: |
-          moon test --target native --doc
+          moon test --target native
 
-      - name: moon test --doc (non-windows)
+      - name: moon test (non-windows, includes doc tests)
         if: ${{ matrix.os != 'windows-latest' }}
         env:
           DYLD_LIBRARY_PATH: lib
         run: |
-          moon test --target native --doc
+          moon test --target native
 
       - name: moon build (windows)
         if: ${{ matrix.os == 'windows-latest' }}
@@ -95,11 +95,11 @@ jobs:
 
       - name: check exe size
         if: ${{ matrix.os != 'windows-latest' }}
-        run: find ./examples/target -name '*.exe' | xargs ls -lh
+        run: find ./_build -name '*.exe' | xargs ls -lh
 
       - name: check core size on windows
         if: ${{ matrix.os == 'windows-latest' }}
-        run: Get-ChildItem -Path ".\examples\target" -Recurse -Filter "*.exe" | ForEach-Object { "{0} ({1} bytes)" -f $_.FullName, $_.Length }
+        run: Get-ChildItem -Path ".\_build" -Recurse -Filter "*.exe" | ForEach-Object { "{0} ({1} bytes)" -f $_.FullName, $_.Length }
 
   nightly:
     strategy:
@@ -155,20 +155,20 @@ jobs:
       #   run: |
       #     moon -C test test --target native
 
-      - name: moon test --doc (windows)
+      - name: moon test (windows, includes doc tests)
         if: ${{ matrix.os == 'windows-latest' }}
         env:
           _CL_: /link /LIBPATH:${{ github.workspace }}\lib webview.lib /DEBUG
           PATH: ${{ github.workspace }}\lib;${{ env.PATH }}
         run: |
-          moon test --target native --doc
+          moon test --target native
 
-      - name: moon test --doc (non-windows)
+      - name: moon test (non-windows, includes doc tests)
         if: ${{ matrix.os != 'windows-latest' }}
         env:
           DYLD_LIBRARY_PATH: lib
         run: |
-          moon test --target native --doc
+          moon test --target native
 
       - name: moon check
         run: moon check --target native
@@ -194,8 +194,8 @@ jobs:
 
       - name: check exe size
         if: ${{ matrix.os != 'windows-latest' }}
-        run: find ./examples/target -name '*.exe' | xargs ls -lh
+        run: find ./_build -name '*.exe' | xargs ls -lh
 
       - name: check core size on windows
         if: ${{ matrix.os == 'windows-latest' }}
-        run: Get-ChildItem -Path ".\examples\target" -Recurse -Filter "*.exe" | ForEach-Object { "{0} ({1} bytes)" -f $_.FullName, $_.Length }
+        run: Get-ChildItem -Path ".\_build" -Recurse -Filter "*.exe" | ForEach-Object { "{0} ({1} bytes)" -f $_.FullName, $_.Length }

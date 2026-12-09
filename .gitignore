@@ -3,6 +3,12 @@ _build/
 target/
 .mooncakes/
 
+# Generated interface files for workspace members; only `src/pkg.generated.mbti`
+# is part of the public API surface and is tracked.
+examples/**/pkg.generated.mbti
+plugins/**/pkg.generated.mbti
+test/pkg.generated.mbti
+
 # CMake build directories and cache
 build/
 bin/
