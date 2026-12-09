@@ -1,12 +1,12 @@
 import {
-  "moonbitlang/core/json",
   "justjavac/webview",
 }
+
+pkgtype(kind: "executable")
 
 supported_targets = "+native"
 
 options(
-  "is-main": true,
   link: {
     "native": {
       "cc-flags": "-fwrapv -fsanitize=address -fsanitize=undefined",
@@ -20,5 +20,4 @@ options(
       "output": "plugin.mbt",
     },
   ],
-  targets: { "main.mbt": [ "native" ], "math_plugin.mbt": [ "native" ] },
 )

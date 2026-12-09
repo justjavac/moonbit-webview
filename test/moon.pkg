@@ -1,18 +1,10 @@
 import {
   "moonbitlang/core/json",
   "moonbitlang/core/debug",
-  "justjavac/ffi",
+  "moonbit-community/ffi",
   "justjavac/webview",
-}
+} for "test"
+
+pkgtype(kind: "library")
 
 supported_targets = "+native"
-
-options(
-  link: {
-    "native": {
-      "cc-flags": "-fwrapv -fsanitize=address -fsanitize=undefined",
-      "cc-link-flags": "-L../lib -lwebview",
-    },
-  },
-  targets: { "webview_test": [ "native" ] },
-)

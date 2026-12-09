@@ -1,12 +1,13 @@
 import {
-  "plugins/fs",
+  "justjavac/webview_plugins/fs",
   "justjavac/webview",
 }
+
+pkgtype(kind: "executable")
 
 supported_targets = "+native"
 
 options(
-  "is-main": true,
   link: {
     "native": {
       "cc-flags": "-fwrapv -fsanitize=address -fsanitize=undefined",
@@ -17,8 +18,7 @@ options(
     {
       "command": ":embed -i $input -o $output",
       "input": "fs.html",
-      "output": "fs.mbt"
-    }
+      "output": "fs.mbt",
+    },
   ],
-  targets: { "main.mbt": [ "native" ] },
 )

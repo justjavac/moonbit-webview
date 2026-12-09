@@ -1,0 +1,6 @@
+members = [
+  ".",
+  "examples",
+  "plugins",
+  "test",
+]

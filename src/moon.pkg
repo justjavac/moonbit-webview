@@ -1,22 +1,12 @@
 import {
   "moonbitlang/core/json",
-  "justjavac/ffi",
+  "moonbit-community/ffi",
 }
+
+pkgtype(kind: "library")
 
 supported_targets = "+native"
 
 options(
-  link: {
-    "native": {
-      "cc-flags": "-fwrapv -fsanitize=address -fsanitize=undefined",
-      "cc-link-flags": "-Llib -lwebview",
-    },
-  },
   "native-stub": [ "stub.c" ],
-  targets: {
-    "binding.mbt": [ "native" ],
-    "command.mbt": [ "native" ],
-    "plugin.mbt": [ "native" ],
-    "webview.mbt": [ "native" ],
-  },
 )

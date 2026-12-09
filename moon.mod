@@ -1,10 +1,9 @@
 name = "justjavac/webview"
 
-version = "0.1.10"
+version = "0.1.11"
 
 import {
-  "justjavac/ffi@0.2.0",
-  "moonbitlang/x@0.4.40",
+  "moonbit-community/ffi@0.1.14",
 }
 
 readme = "README.md"
@@ -23,6 +22,4 @@ preferred_target = "native"
 
 supported_targets = "+native"
 
-options(
-  source: "src",
-)
+source = "src"
