@@ -17,9 +17,20 @@ This document provides concise guidance for agents working in this repository. I
   - `moon -C examples build --target native`
 
 - Testing
-  - `moon -C test test --target native` (full test suite)
-  - `moon test --target native --doc` (documentation tests)
+  - `moon test --target native` (all workspace members, includes doc tests)
+  - `moon -C test test --target native` (test module only)
   - Run a single test file (example): `moon -C test test/webview_test.mbt --target native`
+
+- Native linking on Windows
+  - The `lib/` directory ships `webview.lib` and `webview.dll`. Tests and examples link
+    against it through the `_CL_` environment variable (see `.github/workflows/ci.yml`):
+    `set _CL_=/link /LIBPATH:<repo>\lib webview.lib /DEBUG` and add `<repo>\lib` to `PATH`.
+  - Binaries are also built with `-fsanitize=address`, so the MSVC toolchain `bin`
+    directory must be on `PATH` (it ships `clang_rt.asan_dynamic-x86_64.dll`).
+
+- Workspace layout
+  - `moon.work` declares the members: `.`, `examples`, `plugins`, `test`.
+  - Members reference each other by module name; the workspace resolves them locally.
 
 - Dependency management
   - `moon update`
@@ -131,7 +142,7 @@ This document provides concise guidance for agents working in this repository. I
 ## 4) Examples Guide
 
 ### Structure
-- Each example contains: packaging (`moon.mod` / `moon.mod.json` and `moon.pkg`), a `main.mbt` entry, and optional `bundle.mbt`.
+- Each example contains: packaging (`moon.mod` and `moon.pkg`), a `main.mbt` entry, and optional `bundle.mbt`.
 
 ### Running
 - Build: `moon -C examples build --target native`.

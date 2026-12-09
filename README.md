@@ -33,8 +33,9 @@ moon add justjavac/webview
 Configure your `moon.pkg` file to link with the webview library:
 
 ```moonbit
+pkgtype(kind: "executable")
+
 options(
-  "is-main": true,
   link: {
     "native": {
       "cc-flags": "-fwrapv -fsanitize=address -fsanitize=undefined",
