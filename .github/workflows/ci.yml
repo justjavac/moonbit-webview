@@ -48,33 +48,15 @@ jobs:
         if: ${{ matrix.os == 'windows-latest' }}
         uses: ilammy/msvc-dev-cmd@v1
 
-      - name: Run moon test (windows)
+      # The test module is a library, and the toolchain only lets executable
+      # packages declare `link` flags (on a library package it tries to link a
+      # binary without an entry point and fails with LNK1561). So the test
+      # binary can only be linked where `_CL_` supplies `webview.lib`.
+      - name: moon test (windows)
         if: ${{ matrix.os == 'windows-latest' }}
         env:
           _CL_: /link /LIBPATH:${{ github.workspace }}\lib webview.lib /DEBUG
           PATH: ${{ github.workspace }}\lib;${{ env.PATH }}
-        run: |
-          moon -C test test --target native
-
-      # - name: Run moon test (non-windows)
-      #   if: ${{ matrix.os != 'windows-latest' }}
-      #   env:
-      #     DYLD_LIBRARY_PATH: lib
-      #   run: |
-      #     moon -C test test --target native
-
-      - name: moon test (windows, includes doc tests)
-        if: ${{ matrix.os == 'windows-latest' }}
-        env:
-          _CL_: /link /LIBPATH:${{ github.workspace }}\lib webview.lib /DEBUG
-          PATH: ${{ github.workspace }}\lib;${{ env.PATH }}
-        run: |
-          moon test --target native
-
-      - name: moon test (non-windows, includes doc tests)
-        if: ${{ matrix.os != 'windows-latest' }}
-        env:
-          DYLD_LIBRARY_PATH: lib
         run: |
           moon test --target native
 
@@ -140,33 +122,15 @@ jobs:
         if: ${{ matrix.os == 'windows-latest' }}
         uses: ilammy/msvc-dev-cmd@v1
 
-      - name: Run moon test (windows)
+      # The test module is a library, and the toolchain only lets executable
+      # packages declare `link` flags (on a library package it tries to link a
+      # binary without an entry point and fails with LNK1561). So the test
+      # binary can only be linked where `_CL_` supplies `webview.lib`.
+      - name: moon test (windows)
         if: ${{ matrix.os == 'windows-latest' }}
         env:
           _CL_: /link /LIBPATH:${{ github.workspace }}\lib webview.lib /DEBUG
           PATH: ${{ github.workspace }}\lib;${{ env.PATH }}
-        run: |
-          moon -C test test --target native
-
-      # - name: Run moon test (non-windows)
-      #   if: ${{ matrix.os != 'windows-latest' }}
-      #   env:
-      #     DYLD_LIBRARY_PATH: lib
-      #   run: |
-      #     moon -C test test --target native
-
-      - name: moon test (windows, includes doc tests)
-        if: ${{ matrix.os == 'windows-latest' }}
-        env:
-          _CL_: /link /LIBPATH:${{ github.workspace }}\lib webview.lib /DEBUG
-          PATH: ${{ github.workspace }}\lib;${{ env.PATH }}
-        run: |
-          moon test --target native
-
-      - name: moon test (non-windows, includes doc tests)
-        if: ${{ matrix.os != 'windows-latest' }}
-        env:
-          DYLD_LIBRARY_PATH: lib
         run: |
           moon test --target native
 

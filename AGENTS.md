@@ -14,12 +14,17 @@ This document provides concise guidance for agents working in this repository. I
   - `moon check --target native --deny-warn` (treat warnings as errors)
 
 - Building
-  - `moon -C examples build --target native`
+  - `moon -C examples build --target native` (build every example)
+  - `moon build --target native` builds the library and the workspace members,
+    but the examples only link from their own directory: relative paths in
+    `cc-link-flags` resolve against the directory `moon` is invoked from, and
+    `examples/*/moon.pkg` uses `-L../lib`.
 
 - Testing
   - `moon test --target native` (all workspace members, includes doc tests)
-  - `moon -C test test --target native` (test module only)
   - Run a single test file (example): `moon -C test test/webview_test.mbt --target native`
+  - The `test` module is a library, and only executable packages may declare
+    `link` flags, so its binary links on Windows (`_CL_`) only.
 
 - Native linking on Windows
   - The `lib/` directory ships `webview.lib` and `webview.dll`. Tests and examples link
@@ -38,7 +43,7 @@ This document provides concise guidance for agents working in this repository. I
   - `moon version --all`
 
 - Quick validation (local)
-  - `moon fmt --check && moon check --target native && moon -C test test --target native`
+  - `moon fmt --check && moon check --target native --deny-warn && moon test --target native`
 
 ## 2) Code Style Guidelines
 - Language basics
