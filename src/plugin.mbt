@@ -1,5 +1,5 @@
 ///|
-let default_plugin_hosts : Map[Int64, PluginHost] = {}
+let default_plugin_hosts : Map[Int64, PluginHost] = Map([])
 
 ///|
 /// A plugin definition that can be installed into a `Webview` or `PluginHost`.
@@ -10,7 +10,7 @@ let default_plugin_hosts : Map[Int64, PluginHost] = {}
 /// pub fn plugin() -> @webview.Plugin {
 ///   @webview.Plugin::new("math", fn(plugin) {
 ///     plugin.command("sum", fn(payload : SumPayload) {
-///       SumReply::{ total: payload.left + payload.right }
+///       SumReply::{ total: payload.left + payload.right, }
 ///     })
 ///   })
 /// }
@@ -63,11 +63,12 @@ struct PluginContext {
 
 ///|
 /// A plugin-scoped event sent from MoonBit to JavaScript.
+#derive(ToJson, FromJson, Debug, Eq)
 pub struct PluginEvent {
   plugin : String
   name : String
   payload : Json
-} derive(ToJson, FromJson, Debug, Eq)
+}
 
 ///|
 /// Builds a plugin value that can later be installed on a `Webview` or
@@ -75,10 +76,10 @@ pub struct PluginEvent {
 pub fn Plugin::new(
   name : String,
   register : (PluginContext) -> Unit,
-  on_install? : (PluginContext) -> Unit = fn(_context) {  },
-  on_destroy? : (PluginContext) -> Unit = fn(_context) {  },
+  on_install~ : (PluginContext) -> Unit = fn(_context) {  },
+  on_destroy~ : (PluginContext) -> Unit = fn(_context) {  },
 ) -> Plugin {
-  Plugin::{ name, register, on_install, on_destroy }
+  Plugin::{ name, register, on_install, on_destroy, }
 }
 
 ///|
@@ -94,10 +95,10 @@ pub fn Plugin::new(
 /// to the underlying `CommandBridge`.
 pub fn PluginHost::new(
   webview : Webview,
-  global_name? : String = "MoonBitPlugins",
-  command_global_name? : String = "MoonBitBridge",
-  binding_name? : String = "__moonbit_command",
-  event_name? : String = "moonbit:command",
+  global_name~ : String = "MoonBitPlugins",
+  command_global_name~ : String = "MoonBitBridge",
+  binding_name~ : String = "__moonbit_command",
+  event_name~ : String = "moonbit:command",
 ) -> PluginHost {
   make_plugin_host(
     webview,
@@ -146,11 +147,11 @@ pub fn[Payload : ToJson] Webview::emit_plugin(
 ///|
 fn make_plugin_host(
   webview : Webview,
-  global_name? : String = "MoonBitPlugins",
-  command_global_name? : String = "MoonBitBridge",
-  binding_name? : String = "__moonbit_command",
-  event_name? : String = "moonbit:command",
-  default_registry_key? : Int64? = None,
+  global_name~ : String = "MoonBitPlugins",
+  command_global_name~ : String = "MoonBitBridge",
+  binding_name~ : String = "__moonbit_command",
+  event_name~ : String = "moonbit:command",
+  default_registry_key~ : Int64? = None,
 ) -> PluginHost {
   let destroy_hook_name = plugin_host_destroy_hook_name(
     global_name, binding_name,
@@ -199,7 +200,7 @@ pub fn PluginHost::install(self : PluginHost, plugin : Plugin) -> Unit {
   guard self.plugins.get(plugin.name) is None else {
     abort("PluginHost::install: plugin already installed: " + plugin.name)
   }
-  let context = PluginContext::{ host: self, plugin_name: plugin.name }
+  let context = PluginContext::{ host: self, plugin_name: plugin.name, }
   self.plugins.set(plugin.name, true)
   self.destroy_hooks.set(plugin.name, fn() { (plugin.on_destroy)(context) })
   self.install_script(

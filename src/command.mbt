@@ -5,10 +5,11 @@
 /// This shape is used in both directions:
 /// - JS -> MoonBit via `window.MoonBitBridge.send(name, payload)`
 /// - MoonBit -> JS via `CommandBridge::send(name, payload)`
+#derive(ToJson, FromJson, Debug, Eq)
 pub struct Command {
   name : String
   payload : Json
-} derive(ToJson, FromJson, Debug, Eq)
+}
 
 ///|
 /// Structured response returned from JS -> MoonBit commands.
@@ -21,11 +22,12 @@ pub struct Command {
 ///
 /// When `status == "error"`, `error` contains the failure message and
 /// `payload` is `None`.
+#derive(ToJson, FromJson, Debug, Eq)
 pub struct CommandResponse {
   status : String
   payload : Json?
   error : String?
-} derive(ToJson, FromJson, Debug, Eq)
+}
 
 ///|
 /// Builds a successful command response.
@@ -42,7 +44,7 @@ pub fn[Payload : ToJson] CommandResponse::ok(
 ///|
 /// Builds a failed command response.
 pub fn CommandResponse::error(message : String) -> CommandResponse {
-  CommandResponse::{ status: "error", payload: None, error: Some(message) }
+  CommandResponse::{ status: "error", payload: None, error: Some(message), }
 }
 
 ///|
@@ -91,9 +93,9 @@ struct CommandBridge {
 /// This function aborts if `binding_name` is already registered on `webview`.
 pub fn CommandBridge::new(
   webview : Webview,
-  global_name? : String = "MoonBitBridge",
-  binding_name? : String = "__moonbit_command",
-  event_name? : String = "moonbit:command",
+  global_name~ : String = "MoonBitBridge",
+  binding_name~ : String = "__moonbit_command",
+  event_name~ : String = "moonbit:command",
 ) -> CommandBridge {
   guard webview.bindings.get(binding_name) is None else {
     abort("CommandBridge::new: binding name already in use: " + binding_name)
@@ -211,11 +213,11 @@ pub fn[Payload : ToJson] CommandBridge::send(
   name : String,
   payload : Payload,
 ) -> Unit {
-  let command = Command::{ name, payload: ToJson::to_json(payload) }
+  let command = Command::{ name, payload: ToJson::to_json(payload), }
   let script = make_command_dispatch_script(
     self.global_name,
     self.event_name,
-    command.to_json().stringify(),
+    @json.ToJson::to_json(command).stringify(),
   )
   self.webview.dispatch(fn() { self.webview.eval(script) })
 }
@@ -226,7 +228,7 @@ fn CommandBridge::respond(
   id : String,
   response : CommandResponse,
 ) -> Unit {
-  self.webview.response(id, 0, response.to_json().stringify())
+  self.webview.response(id, 0, @json.ToJson::to_json(response).stringify())
 }
 
 ///|

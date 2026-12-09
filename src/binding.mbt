@@ -20,19 +20,19 @@ pub type BindingHandle
 
 ///|
 /// extern webview_t webview_create(int debug, void *window);
-pub extern "C" fn webview_create(debug : Int, window : Int64) -> Webview_t = "webview_create"
+pub extern "C" fn webview_create(debug : Int32, window : Int64) -> Webview_t = "webview_create"
 
 ///|
 /// extern void webview_destroy(webview_t w);
-pub extern "C" fn webview_destroy(webview : Webview_t) -> Int = "webview_destroy"
+pub extern "C" fn webview_destroy(webview : Webview_t) -> Int32 = "webview_destroy"
 
 ///|
 /// extern void webview_run(webview_t w);
-pub extern "C" fn webview_run(webview : Webview_t) -> Int = "webview_run"
+pub extern "C" fn webview_run(webview : Webview_t) -> Int32 = "webview_run"
 
 ///|
 /// extern void webview_terminate(webview_t w);
-pub extern "C" fn webview_terminate(webview : Webview_t) -> Int = "webview_terminate"
+pub extern "C" fn webview_terminate(webview : Webview_t) -> Int32 = "webview_terminate"
 
 ///|
 /// extern void webview_dispatch(webview_t w, void (*fn)(webview_t w, void *arg), void *arg);
@@ -40,7 +40,7 @@ pub extern "C" fn webview_dispatch(
   webview : Webview_t,
   call_closure : FuncRef[(Webview_t, (Webview_t) -> Unit) -> Unit],
   closure : () -> Unit,
-) -> Int = "webview_dispatch"
+) -> Int32 = "webview_dispatch"
 
 ///|
 /// extern void *webview_get_window(webview_t w);
@@ -60,36 +60,39 @@ pub extern "C" fn webview_get_native_handle(
 ///|
 /// extern void webview_set_title(webview_t w, const char *title);
 #borrow(title)
-pub extern "C" fn webview_set_title(webview : Webview_t, title : Bytes) -> Int = "webview_set_title"
+pub extern "C" fn webview_set_title(
+  webview : Webview_t,
+  title : Bytes,
+) -> Int32 = "webview_set_title"
 
 ///|
 /// extern void webview_set_size(webview_t w, int width, int height, webview_hint_t hints);
 pub extern "C" fn webview_set_size(
   webview : Webview_t,
-  width : Int,
-  height : Int,
+  width : Int32,
+  height : Int32,
   hint : SizeHint,
-) -> Int = "webview_set_size"
+) -> Int32 = "webview_set_size"
 
 ///|
 /// extern void webview_navigate(webview_t w, const char *url);
 #borrow(url)
-pub extern "C" fn webview_navigate(webview : Webview_t, url : Bytes) -> Int = "webview_navigate"
+pub extern "C" fn webview_navigate(webview : Webview_t, url : Bytes) -> Int32 = "webview_navigate"
 
 ///|
 /// extern void webview_set_html(webview_t w, const char *html);
 #borrow(html)
-pub extern "C" fn webview_set_html(webview : Webview_t, html : Bytes) -> Int = "webview_set_html"
+pub extern "C" fn webview_set_html(webview : Webview_t, html : Bytes) -> Int32 = "webview_set_html"
 
 ///|
 /// extern void webview_init(webview_t w, const char *js);
 #borrow(js)
-pub extern "C" fn webview_init(webview : Webview_t, js : Bytes) -> Int = "webview_init"
+pub extern "C" fn webview_init(webview : Webview_t, js : Bytes) -> Int32 = "webview_init"
 
 ///|
 /// extern void webview_eval(webview_t w, const char *js);
 #borrow(js)
-pub extern "C" fn webview_eval(webview : Webview_t, js : Bytes) -> Int = "webview_eval"
+pub extern "C" fn webview_eval(webview : Webview_t, js : Bytes) -> Int32 = "webview_eval"
 
 ///|
 /// Wrapper around `webview_bind` that stores the owned MoonBit closure inside
@@ -121,7 +124,7 @@ pub extern "C" fn webview_unbind(
   webview : Webview_t,
   name : Bytes,
   binding : BindingHandle,
-) -> Int = "moonbit_webview_unbind"
+) -> Int32 = "moonbit_webview_unbind"
 
 ///|
 /// extern void webview_return(webview_t w, const char *seq, int status, const char *result);
@@ -129,6 +132,6 @@ pub extern "C" fn webview_unbind(
 pub extern "C" fn webview_return(
   webview : Webview_t,
   seq : Bytes,
-  status : Int,
+  status : Int32,
   result : Bytes,
-) -> Int = "webview_return"
+) -> Int32 = "webview_return"

@@ -2,41 +2,42 @@
 package "justjavac/webview"
 
 import {
+  "moonbitlang/core/debug",
   "moonbitlang/core/json",
 }
 
 // Values
 pub fn webview_bind(Webview_t, Bytes, FuncRef[(CStr, CStr, (Bytes, Bytes) -> Unit) -> Unit], (Bytes, Bytes) -> Unit) -> BindingHandle
 
-pub fn webview_create(Int, Int64) -> Webview_t
+pub fn webview_create(Int32, Int64) -> Webview_t
 
-pub fn webview_destroy(Webview_t) -> Int
+pub fn webview_destroy(Webview_t) -> Int32
 
-pub fn webview_dispatch(Webview_t, FuncRef[(Webview_t, (Webview_t) -> Unit) -> Unit], () -> Unit) -> Int
+pub fn webview_dispatch(Webview_t, FuncRef[(Webview_t, (Webview_t) -> Unit) -> Unit], () -> Unit) -> Int32
 
-pub fn webview_eval(Webview_t, Bytes) -> Int
+pub fn webview_eval(Webview_t, Bytes) -> Int32
 
 pub fn webview_get_native_handle(Webview_t, NativeHandleKind) -> Int64
 
 pub fn webview_get_window(Webview_t) -> Int64
 
-pub fn webview_init(Webview_t, Bytes) -> Int
+pub fn webview_init(Webview_t, Bytes) -> Int32
 
-pub fn webview_navigate(Webview_t, Bytes) -> Int
+pub fn webview_navigate(Webview_t, Bytes) -> Int32
 
-pub fn webview_return(Webview_t, Bytes, Int, Bytes) -> Int
+pub fn webview_return(Webview_t, Bytes, Int32, Bytes) -> Int32
 
-pub fn webview_run(Webview_t) -> Int
+pub fn webview_run(Webview_t) -> Int32
 
-pub fn webview_set_html(Webview_t, Bytes) -> Int
+pub fn webview_set_html(Webview_t, Bytes) -> Int32
 
-pub fn webview_set_size(Webview_t, Int, Int, SizeHint) -> Int
+pub fn webview_set_size(Webview_t, Int32, Int32, SizeHint) -> Int32
 
-pub fn webview_set_title(Webview_t, Bytes) -> Int
+pub fn webview_set_title(Webview_t, Bytes) -> Int32
 
-pub fn webview_terminate(Webview_t) -> Int
+pub fn webview_terminate(Webview_t) -> Int32
 
-pub fn webview_unbind(Webview_t, Bytes, BindingHandle) -> Int
+pub fn webview_unbind(Webview_t, Bytes, BindingHandle) -> Int32
 
 // Errors
 
@@ -47,85 +48,76 @@ pub type BindingHandle
 #external
 pub type CStr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub struct Command {
   name : String
-  payload : Json
+  payload : @json.Json
 }
-pub impl Eq for Command
-pub impl Show for Command
-pub impl ToJson for Command
-pub impl @json.FromJson for Command
 
 type CommandBridge
 pub fn CommandBridge::destroy(Self) -> Unit
 pub fn CommandBridge::event_name(Self) -> String
 pub fn CommandBridge::global_name(Self) -> String
-pub fn[Payload : @json.FromJson, Reply : ToJson] CommandBridge::handle(Self, String, (Payload) -> Reply) -> Unit
-pub fn[Payload : @json.FromJson, Reply : ToJson] CommandBridge::handle_result(Self, String, (Payload) -> Result[Reply, String]) -> Unit
+pub fn[Payload : @json.FromJson, Reply : @json.ToJson] CommandBridge::handle(Self, String, (Payload) -> Reply) -> Unit
+pub fn[Payload : @json.FromJson, Reply : @json.ToJson] CommandBridge::handle_result(Self, String, (Payload) -> Result[Reply, String]) -> Unit
 pub fn CommandBridge::new(Webview, global_name? : String, binding_name? : String, event_name? : String) -> Self
-pub fn[Payload : ToJson] CommandBridge::send(Self, String, Payload) -> Unit
+pub fn[Payload : @json.ToJson] CommandBridge::send(Self, String, Payload) -> Unit
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub struct CommandResponse {
   status : String
-  payload : Json?
+  payload : @json.Json?
   error : String?
 }
 pub fn CommandResponse::error(String) -> Self
 pub fn CommandResponse::is_ok(Self) -> Bool
-pub fn[Payload : ToJson] CommandResponse::ok(Payload) -> Self
-pub impl Eq for CommandResponse
-pub impl Show for CommandResponse
-pub impl ToJson for CommandResponse
-pub impl @json.FromJson for CommandResponse
+pub fn[Payload : @json.ToJson] CommandResponse::ok(Payload) -> Self
 
-pub struct PluginEvent {
-  plugin : String
-  name : String
-  payload : Json
-}
-pub impl Eq for PluginEvent
-pub impl Show for PluginEvent
-pub impl ToJson for PluginEvent
-pub impl @json.FromJson for PluginEvent
-
-type Plugin
-pub fn Plugin::new(String, (PluginContext) -> Unit, on_install? : (PluginContext) -> Unit, on_destroy? : (PluginContext) -> Unit) -> Self
-
-type PluginContext
-pub fn[Payload : @json.FromJson, Reply : ToJson] PluginContext::command(Self, String, (Payload) -> Reply) -> Unit
-pub fn[Payload : @json.FromJson, Reply : ToJson] PluginContext::command_result(Self, String, (Payload) -> Result[Reply, String]) -> Unit
-pub fn[Payload : ToJson] PluginContext::emit(Self, String, Payload) -> Unit
-pub fn PluginContext::name(Self) -> String
-
-type PluginHost
-pub fn PluginHost::command_bridge(Self) -> CommandBridge
-pub fn PluginHost::destroy(Self) -> Unit
-pub fn[Payload : ToJson] PluginHost::emit(Self, String, String, Payload) -> Unit
-pub fn PluginHost::global_name(Self) -> String
-pub fn PluginHost::install(Self, Plugin) -> Unit
-pub fn PluginHost::new(Webview, global_name? : String, command_global_name? : String, binding_name? : String, event_name? : String) -> Self
-pub fn PluginHost::run(Self) -> Unit
-
+#derive(@debug.Debug)
 pub(all) enum NativeHandleKind {
   Window
   Widget
   Browser
 }
-pub impl Show for NativeHandleKind
 
+type Plugin
+pub fn Plugin::new(String, (PluginContext) -> Unit, on_install? : (PluginContext) -> Unit, on_destroy? : (PluginContext) -> Unit) -> Self
+
+type PluginContext
+pub fn[Payload : @json.FromJson, Reply : @json.ToJson] PluginContext::command(Self, String, (Payload) -> Reply) -> Unit
+pub fn[Payload : @json.FromJson, Reply : @json.ToJson] PluginContext::command_result(Self, String, (Payload) -> Result[Reply, String]) -> Unit
+pub fn[Payload : @json.ToJson] PluginContext::emit(Self, String, Payload) -> Unit
+pub fn PluginContext::name(Self) -> String
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub struct PluginEvent {
+  plugin : String
+  name : String
+  payload : @json.Json
+}
+
+type PluginHost
+pub fn PluginHost::command_bridge(Self) -> CommandBridge
+pub fn PluginHost::destroy(Self) -> Unit
+pub fn[Payload : @json.ToJson] PluginHost::emit(Self, String, String, Payload) -> Unit
+pub fn PluginHost::global_name(Self) -> String
+pub fn PluginHost::install(Self, Plugin) -> Unit
+pub fn PluginHost::new(Webview, global_name? : String, command_global_name? : String, binding_name? : String, event_name? : String) -> Self
+pub fn PluginHost::run(Self) -> Unit
+
+#derive(@debug.Debug)
 pub(all) enum SizeHint {
   None
   Min
   Max
   Fixed
 }
-pub impl Show for SizeHint
 
 type Webview
 pub fn Webview::bind(Self, String, (Bytes, Bytes) -> Unit) -> Unit
 pub fn Webview::destroy(Self) -> Unit
 pub fn Webview::dispatch(Self, () -> Unit) -> Unit
-pub fn[Payload : ToJson] Webview::emit_plugin(Self, String, String, Payload) -> Unit
+pub fn[Payload : @json.ToJson] Webview::emit_plugin(Self, String, String, Payload) -> Unit
 pub fn Webview::eval(Self, String) -> Unit
 pub fn Webview::get_handle(Self) -> Webview_t
 pub fn Webview::get_native_handle(Self, NativeHandleKind) -> Int64
@@ -133,12 +125,12 @@ pub fn Webview::get_window(Self) -> Int64
 pub fn Webview::init(Self, String) -> Unit
 pub fn Webview::install_plugin(Self, Plugin) -> Unit
 pub fn Webview::navigate(Self, String) -> Unit
-pub fn Webview::new(debug? : Int) -> Self
+pub fn Webview::new(debug? : Int32) -> Self
 pub fn Webview::plugin_host(Self) -> PluginHost
-pub fn Webview::response(Self, String, Int, String) -> Unit
+pub fn Webview::response(Self, String, Int32, String) -> Unit
 pub fn Webview::run(Self) -> Unit
 pub fn Webview::set_html(Self, String) -> Unit
-pub fn Webview::set_size(Self, Int, Int, SizeHint) -> Unit
+pub fn Webview::set_size(Self, Int32, Int32, SizeHint) -> Unit
 pub fn Webview::set_title(Self, String) -> Unit
 pub fn Webview::terminate(Self) -> Unit
 pub fn Webview::unbind(Self, String) -> Unit

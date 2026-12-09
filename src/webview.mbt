@@ -1,5 +1,6 @@
 ///|
 /// Native handle kind. The actual type depends on the backend.
+#derive(Debug)
 pub(all) enum NativeHandleKind {
   /// Top-level window. `GtkWindow` pointer (GTK), `NSWindow` pointer (Cocoa) or `HWND` (Win32).
   Window = 0
@@ -8,10 +9,11 @@ pub(all) enum NativeHandleKind {
   /// Browser controller. `WebKitWebView` pointer (WebKitGTK), `WKWebView`
   /// pointer (Cocoa/WebKit) or `ICoreWebView2Controller` pointer (Win32/WebView2).
   Browser = 2
-} derive(Debug)
+}
 
 ///|
 /// Window size hints
+#derive(Debug)
 pub(all) enum SizeHint {
   /// Width and height are default size.
   None = 0
@@ -21,7 +23,7 @@ pub(all) enum SizeHint {
   Max = 2
   /// Window size can not be changed by a user.
   Fixed = 3
-} derive(Debug)
+}
 
 ///|
 /// An instance of a webview window.
@@ -47,7 +49,7 @@ struct Webview {
 /// 
 /// Parameters:
 /// - `debug` - If set to 1, enables debugging mode which provides additional logging.
-pub fn Webview::new(debug? : Int = 0) -> Webview {
+pub fn Webview::new(debug~ : Int32 = 0) -> Webview {
   let window : Int64 = 0
   let webview = Webview::{
     handle: webview_create(debug, window),
@@ -258,7 +260,7 @@ pub fn Webview::init(self : Webview, js : String) -> Unit {
 pub fn Webview::response(
   self : Webview,
   id : String,
-  status : Int,
+  status : Int32,
   result : String,
 ) -> Unit {
   let _ = webview_return(
@@ -287,8 +289,8 @@ pub fn Webview::response(
 /// - `hints` - Hints for the window size.
 pub fn Webview::set_size(
   self : Webview,
-  width : Int,
-  height : Int,
+  width : Int32,
+  height : Int32,
   hints : SizeHint,
 ) -> Unit {
   let _ = webview_set_size(self.handle, width, height, hints)

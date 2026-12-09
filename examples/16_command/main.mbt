@@ -1,21 +1,28 @@
+///|
+#derive(ToJson, FromJson, Eq, Debug)
 struct SumPayload {
-  left : Int
-  right : Int
-} derive(ToJson, FromJson, Eq, Debug)
+  left : Int32
+  right : Int32
+}
 
+///|
+#derive(ToJson, FromJson, Eq, Debug)
 struct SumReply {
-  total : Int
-} derive(ToJson, FromJson, Eq, Debug)
+  total : Int32
+}
 
+///|
+#derive(ToJson, FromJson, Eq, Debug)
 struct NativeNotice {
   message : String
-} derive(ToJson, FromJson, Eq, Debug)
+}
 
+///|
 fn main {
   let webview = @webview.Webview::new(debug=1)
   let bridge = @webview.CommandBridge::new(webview)
   bridge.handle("sum", fn(payload : SumPayload) {
-    let reply = SumReply::{ total: payload.left + payload.right }
+    let reply = SumReply::{ total: payload.left + payload.right, }
     bridge.send("notice", NativeNotice::{
       message: "MoonBit computed " + reply.total.to_string(),
     })

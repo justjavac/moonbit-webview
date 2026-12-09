@@ -1,55 +1,72 @@
 ///|
+#derive(ToJson, FromJson, Eq, Debug)
 struct PingPayload {
   message : String
-  count : Int
-} derive(ToJson, FromJson, Eq, Debug)
+  count : Int32
+}
 
 ///|
+#derive(ToJson, FromJson, Eq, Debug)
 struct PingReply {
   echoed : String
-  next_count : Int
-} derive(ToJson, FromJson, Eq, Debug)
+  next_count : Int32
+}
 
 ///|
+#derive(ToJson, FromJson, Eq, Debug)
 struct NativeEvent {
   label : String
-  total : Int
-} derive(ToJson, FromJson, Eq, Debug)
+  total : Int32
+}
 
 ///|
+#derive(ToJson, FromJson, Eq, Debug)
 struct MultiplyPayload {
-  left : Int
-  right : Int
-} derive(ToJson, FromJson, Eq, Debug)
+  left : Int32
+  right : Int32
+}
 
 ///|
+#derive(ToJson, FromJson, Eq, Debug)
 struct MultiplyReply {
-  total : Int
-} derive(ToJson, FromJson, Eq, Debug)
+  total : Int32
+}
 
 ///|
+#derive(ToJson, FromJson, Eq, Debug)
 struct PluginNotice {
   message : String
-} derive(ToJson, FromJson, Eq, Debug)
+}
 
 ///|
+#derive(ToJson, FromJson, Eq, Debug)
 struct PluginNoticeEvent {
   plugin : String
   name : String
   payload : PluginNotice
-} derive(ToJson, FromJson, Eq, Debug)
+}
 
 ///|
 fn[Payload : @json.FromJson] decode_single_argument(
   raw_req : Bytes,
 ) -> Result[Payload, String] {
-  let request_json : Result[Json, _] = try @json.parse(@ffi.from_cstr(raw_req)) catch { e => Err(e) } noraise { value => Ok(value) }
+  let request_json : Result[Json, _] = try
+    @json.parse(@ffi.from_cstr(raw_req))
+  catch {
+    e => Err(e)
+  } noraise {
+    value => Ok(value)
+  }
   match request_json {
     Err(err) => Err(err.to_string())
     Ok(request_json) => {
-      let request_args : Result[Array[Payload], _] = try @json.from_json(
-        request_json,
-      ) catch { e => Err(e) } noraise { value => Ok(value) }
+      let request_args : Result[Array[Payload], _] = try
+        @json.from_json(request_json)
+      catch {
+        e => Err(e)
+      } noraise {
+        value => Ok(value)
+      }
       match request_args {
         Err(err) => Err(err.to_string())
         Ok(request_args) =>
@@ -120,13 +137,13 @@ test "Bind callback marshals C strings safely" {
 
 ///|
 test "Command bridge exchanges typed commands with JavaScript" {
-  let expected_ping = PingPayload::{ message: "hello from js", count: 3 }
+  let expected_ping = PingPayload::{ message: "hello from js", count: 3, }
   let expected_reply = PingReply::{
     echoed: "hello from js / handled by MoonBit",
     next_count: 4,
   }
   let expected_response = @webview.CommandResponse::ok(expected_reply)
-  let expected_event = NativeEvent::{ label: "native-ready", total: 6 }
+  let expected_event = NativeEvent::{ label: "native-ready", total: 6, }
   let mut seen_ping : PingPayload? = None
   let mut seen_response : @webview.CommandResponse? = None
   let mut seen_event : NativeEvent? = None
@@ -289,7 +306,7 @@ test "Plugin host exposes plugin APIs into JavaScript" {
   let expected_event = PluginNoticeEvent::{
     plugin: "math",
     name: "computed",
-    payload: PluginNotice::{ message: "MoonBit computed 42" },
+    payload: PluginNotice::{ message: "MoonBit computed 42", },
   }
   let mut seen_response : @webview.CommandResponse? = None
   let mut seen_event : PluginNoticeEvent? = None
@@ -303,7 +320,7 @@ test "Plugin host exposes plugin APIs into JavaScript" {
   webview.install_plugin(
     @webview.Plugin::new("math", fn(plugin) {
       plugin.command("multiply", fn(payload : MultiplyPayload) {
-        let reply = MultiplyReply::{ total: payload.left * payload.right }
+        let reply = MultiplyReply::{ total: payload.left * payload.right, }
         plugin.emit("computed", PluginNotice::{
           message: "MoonBit computed " + reply.total.to_string(),
         })
@@ -402,7 +419,7 @@ test "Webview::emit_plugin delivers events to JavaScript listeners" {
   let expected_event = PluginNoticeEvent::{
     plugin: "math",
     name: "computed",
-    payload: PluginNotice::{ message: "MoonBit emitted 42" },
+    payload: PluginNotice::{ message: "MoonBit emitted 42", },
   }
   let mut seen_event : PluginNoticeEvent? = None
   let mut js_error : String? = None

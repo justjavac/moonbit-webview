@@ -7,135 +7,158 @@ priv type NativeFileHandle
 priv type DirectoryEntriesHandle
 
 ///|
+#derive(ToJson, FromJson, Debug, Eq)
 struct OpenPayload {
   path : String
   mode : String
-} derive(ToJson, FromJson, Debug, Eq)
+}
 
 ///|
+#derive(ToJson, FromJson, Debug, Eq)
 struct OpenReply {
-  handle : Int
-} derive(ToJson, FromJson, Debug, Eq)
+  handle : Int32
+}
 
 ///|
+#derive(ToJson, FromJson, Debug, Eq)
 struct ReadPayload {
-  handle : Int
-  size : Int
-} derive(ToJson, FromJson, Debug, Eq)
+  handle : Int32
+  size : Int32
+}
 
 ///|
+#derive(ToJson, FromJson, Debug, Eq)
 struct ReadReply {
   content : String
-  bytes_read : Int
+  bytes_read : Int32
   eof : Bool
-} derive(ToJson, FromJson, Debug, Eq)
+}
 
 ///|
+#derive(ToJson, FromJson, Debug, Eq)
 struct WritePayload {
-  handle : Int
+  handle : Int32
   content : String
-} derive(ToJson, FromJson, Debug, Eq)
+}
 
 ///|
+#derive(ToJson, FromJson, Debug, Eq)
 struct WriteReply {
-  bytes_written : Int
-} derive(ToJson, FromJson, Debug, Eq)
+  bytes_written : Int32
+}
 
 ///|
+#derive(ToJson, FromJson, Debug, Eq)
 struct ClosePayload {
-  handle : Int
-} derive(ToJson, FromJson, Debug, Eq)
+  handle : Int32
+}
 
 ///|
+#derive(ToJson, FromJson, Debug, Eq)
 struct CloseReply {
   closed : Bool
-} derive(ToJson, FromJson, Debug, Eq)
+}
 
 ///|
+#derive(ToJson, FromJson, Debug, Eq)
 struct FlushPayload {
-  handle : Int
-} derive(ToJson, FromJson, Debug, Eq)
+  handle : Int32
+}
 
 ///|
+#derive(ToJson, FromJson, Debug, Eq)
 struct FlushReply {
   flushed : Bool
-} derive(ToJson, FromJson, Debug, Eq)
+}
 
 ///|
+#derive(ToJson, FromJson, Debug, Eq)
 struct SeekPayload {
-  handle : Int
-  offset : Int
+  handle : Int32
+  offset : Int32
   whence : String
-} derive(ToJson, FromJson, Debug, Eq)
+}
 
 ///|
+#derive(ToJson, FromJson, Debug, Eq)
 struct SeekReply {
-  position : Int
-} derive(ToJson, FromJson, Debug, Eq)
+  position : Int32
+}
 
 ///|
+#derive(ToJson, FromJson, Debug, Eq)
 struct FstatPayload {
-  handle : Int
-} derive(ToJson, FromJson, Debug, Eq)
+  handle : Int32
+}
 
 ///|
+#derive(ToJson, FromJson, Debug, Eq)
 struct FstatReply {
   path : String?
-  size : Int
-  position : Int
+  size : Int32
+  position : Int32
   eof : Bool
   exists : Bool
   is_file : Bool
   is_dir : Bool
-} derive(ToJson, FromJson, Debug, Eq)
+}
 
 ///|
+#derive(ToJson, FromJson, Debug, Eq)
 struct ExistsPayload {
   path : String
-} derive(ToJson, FromJson, Debug, Eq)
+}
 
 ///|
+#derive(ToJson, FromJson, Debug, Eq)
 struct ExistsReply {
   exists : Bool
-} derive(ToJson, FromJson, Debug, Eq)
+}
 
 ///|
+#derive(ToJson, FromJson, Debug, Eq)
 struct RemoveFilePayload {
   path : String
-} derive(ToJson, FromJson, Debug, Eq)
+}
 
 ///|
+#derive(ToJson, FromJson, Debug, Eq)
 struct RemoveFileReply {
   removed : Bool
-} derive(ToJson, FromJson, Debug, Eq)
+}
 
 ///|
+#derive(ToJson, FromJson, Debug, Eq)
 struct ReadDirPayload {
   path : String
-} derive(ToJson, FromJson, Debug, Eq)
+}
 
 ///|
+#derive(ToJson, FromJson, Debug, Eq)
 struct ReadDirReply {
   entries : Array[String]
-} derive(ToJson, FromJson, Debug, Eq)
+}
 
 ///|
+#derive(ToJson, FromJson, Debug, Eq)
 struct ResolvePathPayload {
   path : String
-} derive(ToJson, FromJson, Debug, Eq)
+}
 
 ///|
+#derive(ToJson, FromJson, Debug, Eq)
 struct ResolvePathReply {
   path : String
-} derive(ToJson, FromJson, Debug, Eq)
+}
 
 ///|
+#derive(ToJson, FromJson, Debug, Eq)
 struct FsActivity {
   operation : String
   path : String?
-  handle : Int?
-  bytes : Int?
-} derive(ToJson, FromJson, Debug, Eq)
+  handle : Int32?
+  bytes : Int32?
+}
 
 ///|
 #borrow(path, mode)
@@ -148,41 +171,41 @@ extern "C" fn file_handle_is_null(handle : NativeFileHandle) -> Bool = "moonbit_
 #borrow(bytes)
 extern "C" fn read_file_ffi(
   bytes : Bytes,
-  size : Int,
-  item_count : Int,
+  size : Int32,
+  item_count : Int32,
   handle : NativeFileHandle,
-) -> Int = "plugins_fs_fread"
+) -> Int32 = "plugins_fs_fread"
 
 ///|
 #borrow(bytes)
 extern "C" fn write_file_ffi(
   bytes : Bytes,
-  size : Int,
-  item_count : Int,
+  size : Int32,
+  item_count : Int32,
   handle : NativeFileHandle,
-) -> Int = "plugins_fs_fwrite"
+) -> Int32 = "plugins_fs_fwrite"
 
 ///|
 extern "C" fn seek_file_ffi(
   handle : NativeFileHandle,
-  offset : Int,
-  whence : Int,
-) -> Int = "plugins_fs_fseek"
+  offset : Int32,
+  whence : Int32,
+) -> Int32 = "plugins_fs_fseek"
 
 ///|
-extern "C" fn tell_file_ffi(handle : NativeFileHandle) -> Int = "plugins_fs_ftell"
+extern "C" fn tell_file_ffi(handle : NativeFileHandle) -> Int32 = "plugins_fs_ftell"
 
 ///|
-extern "C" fn flush_file_ffi(handle : NativeFileHandle) -> Int = "plugins_fs_fflush"
+extern "C" fn flush_file_ffi(handle : NativeFileHandle) -> Int32 = "plugins_fs_fflush"
 
 ///|
-extern "C" fn close_file_ffi(handle : NativeFileHandle) -> Int = "plugins_fs_fclose"
+extern "C" fn close_file_ffi(handle : NativeFileHandle) -> Int32 = "plugins_fs_fclose"
 
 ///|
-extern "C" fn end_of_file_ffi(handle : NativeFileHandle) -> Int = "plugins_fs_feof"
+extern "C" fn end_of_file_ffi(handle : NativeFileHandle) -> Int32 = "plugins_fs_feof"
 
 ///|
-extern "C" fn file_error_ffi(handle : NativeFileHandle) -> Int = "plugins_fs_ferror"
+extern "C" fn file_error_ffi(handle : NativeFileHandle) -> Int32 = "plugins_fs_ferror"
 
 ///|
 extern "C" fn clear_file_error_ffi(handle : NativeFileHandle) -> Unit = "plugins_fs_clearerr"
@@ -192,19 +215,19 @@ extern "C" fn get_error_message_ffi() -> Bytes = "plugins_fs_get_error_message"
 
 ///|
 #borrow(path)
-extern "C" fn path_exists_ffi(path : Bytes) -> Int = "plugins_fs_path_exists"
+extern "C" fn path_exists_ffi(path : Bytes) -> Int32 = "plugins_fs_path_exists"
 
 ///|
 #borrow(path)
-extern "C" fn path_is_file_ffi(path : Bytes) -> Int = "plugins_fs_is_file"
+extern "C" fn path_is_file_ffi(path : Bytes) -> Int32 = "plugins_fs_is_file"
 
 ///|
 #borrow(path)
-extern "C" fn path_is_dir_ffi(path : Bytes) -> Int = "plugins_fs_is_dir"
+extern "C" fn path_is_dir_ffi(path : Bytes) -> Int32 = "plugins_fs_is_dir"
 
 ///|
 #borrow(path)
-extern "C" fn remove_file_ffi(path : Bytes) -> Int = "plugins_fs_remove_file"
+extern "C" fn remove_file_ffi(path : Bytes) -> Int32 = "plugins_fs_remove_file"
 
 ///|
 #borrow(path)
@@ -243,12 +266,12 @@ fn read_string_bytes(content : String) -> Bytes {
 }
 
 ///|
-fn decode_read_bytes(bytes : Bytes, length : Int) -> String {
+fn decode_read_bytes(bytes : Bytes, length : Int32) -> String {
   @utf8.decode_lossy(bytes[:length])
 }
 
 ///|
-fn whence_to_int(whence : String) -> Result[Int, String] {
+fn whence_to_int(whence : String) -> Result[Int32, String] {
   match whence {
     "set" => Ok(0)
     "current" => Ok(1)
@@ -273,7 +296,7 @@ fn open_native_file(
 ///|
 fn read_native_file(
   handle : NativeFileHandle,
-  size : Int,
+  size : Int32,
 ) -> Result[ReadReply, String] {
   guard size >= 0 else { return Err("Read size must be non-negative") }
   clear_file_error_ffi(handle)
@@ -294,7 +317,7 @@ fn read_native_file(
 fn write_native_file(
   handle : NativeFileHandle,
   content : String,
-) -> Result[Int, String] {
+) -> Result[Int32, String] {
   let bytes = read_string_bytes(content)
   let bytes_written = write_file_ffi(bytes, 1, bytes.length(), handle)
   guard bytes_written == bytes.length() else {
@@ -314,9 +337,9 @@ fn flush_native_file(handle : NativeFileHandle) -> Result[Unit, String] {
 ///|
 fn seek_native_file(
   handle : NativeFileHandle,
-  offset : Int,
+  offset : Int32,
   whence : String,
-) -> Result[Int, String] {
+) -> Result[Int32, String] {
   match whence_to_int(whence) {
     Err(error) => Err(error)
     Ok(whence) => {
@@ -431,8 +454,8 @@ fn native_absolute_path(path : String) -> String {
 
 ///|
 fn get_open_handle(
-  handles : Map[Int, NativeFileHandle],
-  handle : Int,
+  handles : Map[Int32, NativeFileHandle],
+  handle : Int32,
 ) -> Result[NativeFileHandle, String] {
   match handles.get(handle) {
     Some(handle) => Ok(handle)
@@ -444,11 +467,11 @@ fn get_open_handle(
 fn emit_activity(
   plugin : @webview.PluginContext,
   operation : String,
-  path? : String? = None,
-  handle? : Int? = None,
-  bytes? : Int? = None,
+  path~ : String? = None,
+  handle~ : Int32? = None,
+  bytes~ : Int32? = None,
 ) -> Unit {
-  plugin.emit("activity", FsActivity::{ operation, path, handle, bytes })
+  plugin.emit("activity", FsActivity::{ operation, path, handle, bytes, })
 }
 
 ///|
@@ -463,8 +486,8 @@ fn emit_activity(
 /// webviews that load trusted/local content; do not combine it with untrusted
 /// or remote HTML/JavaScript.
 pub fn plugin() -> @webview.Plugin {
-  let handles : Map[Int, NativeFileHandle] = {}
-  let paths : Map[Int, String] = {}
+  let handles : Map[Int32, NativeFileHandle] = Map([])
+  let paths : Map[Int32, String] = Map([])
   let mut next_handle = 1
 
   @webview.Plugin::new("fs", fn(plugin) {
@@ -583,7 +606,7 @@ pub fn plugin() -> @webview.Plugin {
                 path=paths.get(payload.handle),
                 handle=Some(payload.handle),
               )
-              Ok(FlushReply::{ flushed: true })
+              Ok(FlushReply::{ flushed: true, })
             }
           }
       }
@@ -600,7 +623,7 @@ pub fn plugin() -> @webview.Plugin {
               handles.remove(payload.handle)
               paths.remove(payload.handle)
               emit_activity(plugin, "close", path~, handle=Some(payload.handle))
-              Ok(CloseReply::{ closed: true })
+              Ok(CloseReply::{ closed: true, })
             }
           }
         }
@@ -608,7 +631,7 @@ pub fn plugin() -> @webview.Plugin {
     })
 
     plugin.command_result("exists", fn(payload : ExistsPayload) {
-      Ok(ExistsReply::{ exists: native_path_exists(payload.path) })
+      Ok(ExistsReply::{ exists: native_path_exists(payload.path), })
     })
 
     plugin.command_result("removeFile", fn(payload : RemoveFilePayload) {
@@ -632,7 +655,7 @@ pub fn plugin() -> @webview.Plugin {
     })
 
     plugin.command_result("resolvePath", fn(payload : ResolvePathPayload) {
-      Ok(ResolvePathReply::{ path: native_absolute_path(payload.path) })
+      Ok(ResolvePathReply::{ path: native_absolute_path(payload.path), })
     })
   })
 }
