@@ -1,6 +1,6 @@
 name = "justjavac/webview"
 
-version = "0.1.11"
+version = "0.1.12"
 
 import {
   "moonbit-community/ffi@0.1.14",
